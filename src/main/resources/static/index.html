@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="app.title">Видеочат</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="landing">
+  <main class="landing-card">
+    <h1 data-i18n="app.title">Видеочат</h1>
+    <p class="muted" data-i18n="index.lead">Видеозвонки и текстовый чат прямо в браузере. Создайте чат и отправьте ссылку тем, с кем хотите поговорить: можно звать сразу нескольких человек.</p>
+    <div class="create-row">
+      <button id="create" class="btn btn-primary btn-lg" data-i18n="index.create">Начать новый чат</button>
+      <label class="turns-toggle" data-i18n-title="index.turnsOn" title="Включить TURN/TLS :443" hidden><input id="bypass" type="checkbox"><span>🛡️ TURN/TLS</span></label>
+    </div>
+    <p class="muted small" data-i18n="index.tempHint">Временный чат удаляется, когда в нём сутки никого нет.</p>
+    <p id="error" class="error" hidden></p>
+
+    <section class="rooms-section">
+      <h2 data-i18n="index.permanentTitle">Постоянные комнаты</h2>
+      <p class="muted small" data-i18n="index.permanentHint">Не удаляются сами, переписка сохраняется. Адрес комнаты не меняется, его удобно сохранить в закладки.</p>
+      <ul id="rooms" class="rooms"></ul>
+      <p id="rooms-empty" class="muted small" data-i18n="index.noRooms" hidden>Пока нет ни одной постоянной комнаты.</p>
+      <form id="permanent-form" class="row">
+        <input id="room-name" type="text" maxlength="60" placeholder="Название, например «Семья»" data-i18n-placeholder="index.roomNamePlaceholder" autocomplete="off" required>
+        <label class="turns-toggle" data-i18n-title="index.turnsOn" title="Включить TURN/TLS :443" hidden><input id="bypass-permanent" type="checkbox"><span>🛡️</span></label>
+        <button class="btn" type="submit" data-i18n="index.createRoom">Создать</button>
+      </form>
+      <p id="turns-hint" class="muted small" data-i18n="index.turnsHint" hidden></p>
+      <p id="rooms-error" class="error small" hidden></p>
+    </section>
+
+    <form id="join-form" class="join-form">
+      <label for="join-link" class="muted" data-i18n="index.haveLink">Есть ссылка или код чата?</label>
+      <div class="row">
+        <input id="join-link" type="text" placeholder="https://…/room/abc123 или abc123" data-i18n-placeholder="index.linkPlaceholder" autocomplete="off">
+        <button class="btn" type="submit" data-i18n="index.join">Войти</button>
+      </div>
+    </form>
+  </main>
+  <script type="module" src="js/index.js"></script>
+</body>
+</html>

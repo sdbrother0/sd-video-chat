@@ -1,0 +1,479 @@
+:root {
+  --bg: #0f1115;
+  --panel: #181b22;
+  --panel-2: #222631;
+  --border: #2c313d;
+  --text: #e8eaf0;
+  --muted: #9097a6;
+  --accent: #4f7cff;
+  --accent-hover: #3d69ea;
+  --danger: #e5484d;
+  --warning: #f5a524;
+  --radius: 12px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+[hidden] { display: none !important; }
+
+h1 { margin: 0 0 12px; font-size: 26px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.error { color: var(--danger); }
+.warning { color: var(--warning); margin: 0; font-size: 14px; }
+
+input[type="text"], textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+input[type="text"]:focus, textarea:focus { border-color: var(--accent); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover { border-color: var(--muted); }
+.btn:disabled { opacity: .6; cursor: default; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn-lg { padding: 13px 22px; font-size: 16px; }
+.btn-small { padding: 5px 10px; font-size: 13px; }
+
+/* ---------- Главная и экраны-заглушки ---------- */
+
+.landing, .screen.center {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.landing-card {
+  max-width: 480px;
+  width: 100%;
+  padding: 32px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.landing-card p { margin: 0; }
+
+.join-form { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+.row { display: flex; gap: 8px; }
+
+/* ---------- Лобби ---------- */
+
+.lobby {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr);
+  gap: 28px;
+  max-width: 980px;
+  width: 100%;
+  align-items: center;
+}
+.lobby-form { display: flex; flex-direction: column; gap: 12px; }
+.lobby-form p { margin: 0; }
+.toggles { display: flex; gap: 18px; }
+.check { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+
+@media (max-width: 760px) {
+  .lobby { grid-template-columns: 1fr; }
+}
+
+/* ---------- Плитки с видео ---------- */
+
+.tile {
+  position: relative;
+  background: #000;
+  border-radius: var(--radius);
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+}
+.tile video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  background: #000;
+}
+.tile.local video, .preview video { transform: scaleX(-1); }
+
+.tile .placeholder, .preview .placeholder {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: var(--panel-2);
+  color: var(--muted);
+}
+.preview .placeholder { display: flex; }
+.tile.no-video .placeholder { display: flex; }
+.tile.no-video video { visibility: hidden; }
+
+.avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.tile .label {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  max-width: calc(100% - 20px);
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, .6);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tile .mic-off { margin-right: 4px; }
+
+.tile[data-connection="connecting"]::after,
+.tile[data-connection="new"]::after,
+.tile[data-connection="disconnected"]::after,
+.tile[data-connection="failed"]::after {
+  content: var(--i18n-connecting, "Подключение…");
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, .6);
+  font-size: 12px;
+  color: var(--warning);
+}
+
+/* ---------- Звонок ---------- */
+
+.call {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+.call.chat-open { grid-template-columns: 1fr 340px; }
+
+.stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.grid {
+  --cols: 1;
+  flex: 1;
+  min-height: 0;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  align-content: center;
+  gap: 12px;
+  overflow: auto;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 16px 18px;
+}
+.ctrl {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 20px;
+  cursor: pointer;
+}
+.ctrl:hover { border-color: var(--muted); }
+.ctrl.off { background: var(--danger); border-color: var(--danger); }
+.ctrl.active { border-color: var(--accent); }
+.ctrl.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.ctrl:disabled { opacity: .6; }
+
+.badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+/* ---------- Текстовый чат ---------- */
+
+.chat {
+  display: none;
+  min-height: 0;
+  flex-direction: column;
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+}
+.call.chat-open .chat { display: flex; }
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.messages {
+  list-style: none;
+  margin: 0;
+  padding: 12px 16px;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.message { max-width: 88%; align-self: flex-start; }
+.message .meta { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+.message .text {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--panel-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.message.own { align-self: flex-end; text-align: right; }
+.message.own .text { background: var(--accent); color: #fff; text-align: left; }
+.message.system {
+  align-self: center;
+  max-width: 100%;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.chat-form {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+}
+.chat-form textarea { resize: none; max-height: 120px; }
+
+@media (max-width: 899px) {
+  .call.chat-open { grid-template-columns: 1fr; }
+  .call.chat-open .chat {
+    position: fixed;
+    inset: 0 0 86px 0;
+    z-index: 5;
+    border-left: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .grid { padding: 8px; gap: 8px; }
+  .grid { grid-template-columns: repeat(min(var(--cols), 2), minmax(0, 1fr)); }
+
+  /* Своё видео — миниатюра в правом нижнем углу над кнопками */
+  .grid.pip { grid-template-columns: repeat(var(--remote-cols), minmax(0, 1fr)); }
+  .grid.pip.solo { align-content: stretch; }
+  .grid.pip.solo .tile:not(.local) { aspect-ratio: auto; height: 100%; }
+  .grid.pip .tile.local {
+    position: absolute;
+    right: 12px;
+    bottom: 94px;
+    z-index: 3;
+    width: min(30vw, 150px);
+    aspect-ratio: 3 / 4;
+    border: 1px solid rgba(255, 255, 255, .25);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .5);
+  }
+  @media (orientation: landscape) {
+    .grid.pip .tile.local { width: min(24vw, 200px); aspect-ratio: 4 / 3; }
+  }
+  .grid.pip .tile.local .avatar { width: 44px; height: 44px; font-size: 16px; }
+  .grid.pip .tile.local .label { left: 6px; bottom: 6px; padding: 2px 6px; font-size: 11px; }
+  .grid.pip .tile.local .name { display: none; }
+  .grid.pip .tile.local .label:not(:has(.mic-off:not([hidden]))) { display: none; }
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 96px;
+  transform: translateX(-50%);
+  z-index: 10;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .4);
+}
+
+/* ---------- Постоянные комнаты ---------- */
+
+h2 { margin: 0; font-size: 18px; }
+.rooms-section { margin-top: 8px; padding-top: 18px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+.rooms { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto; }
+.rooms li { display: flex; gap: 6px; align-items: center; }
+.room-link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--text);
+  text-decoration: none;
+}
+.room-link:hover { border-color: var(--accent); }
+.room-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-header > div { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Режим TURN/TLS :443: переключатель-«таблетка» при создании и значок 🛡 */
+.create-row { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
+.create-row #create { flex: 1; }
+.turns-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+.turns-toggle[hidden] { display: none; }
+.create-row .turns-toggle { min-height: 44px; }
+@media (max-width: 480px) { .create-row .turns-toggle { flex: 1; justify-content: center; } }
+.turns-toggle input { position: absolute; opacity: 0; pointer-events: none; }
+.turns-toggle:has(input:checked) { border-color: var(--accent); background: rgba(79, 124, 255, .2); color: var(--text); }
+.turns-toggle:has(input:focus-visible) { outline: 2px solid var(--accent); }
+.turns-badge {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: rgba(79, 124, 255, .2);
+  font-size: .85em;
+}
+/* Верхняя строка звонка: название комнаты по центру, справа метка режима TURN/TLS */
+.call-top {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.call-top > * {
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, .6);
+  color: var(--text);
+  pointer-events: auto;
+}
+.call-title {
+  min-width: 0;
+  margin: 0 auto;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.turns-indicator { flex-shrink: 0; margin-left: auto; font-size: 12px; cursor: default; }
+.call-title:not([hidden]) + .turns-indicator { margin-left: 0; }
+.call-top > [hidden] { display: none; }
+@media (max-width: 899px) {
+  /* слева на телефоне переключатель языка */
+  .call-top { top: 8px; left: 92px; right: 8px; }
+}
+.btn.on { border-color: var(--accent); background: rgba(79, 124, 255, .2); }
+
+/* ---------- Переключатель языка ---------- */
+
+.lang-switch {
+  position: fixed;
+  top: 10px;
+  right: 12px;
+  z-index: 20;
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--panel);
+}
+.lang-switch button {
+  padding: 4px 9px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 12px/1.4 inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lang-switch button[aria-pressed="true"] { background: var(--panel-2); color: var(--text); }
+/* Во время звонка справа сверху кнопки чата — переносим влево вниз, к панели управления */
+body.in-call .lang-switch { top: auto; right: auto; bottom: 30px; left: 16px; }
+/* На телефоне внизу места нет (перекрывает микрофон): ставим в левый верхний угол над видео,
+   а при открытом чате прячем — там шапка чата */
+@media (max-width: 899px) {
+  body.in-call .lang-switch { top: 8px; left: 8px; bottom: auto; background: rgba(0, 0, 0, .55); }
+  body.in-call:has(.call.chat-open) .lang-switch { display: none; }
+}

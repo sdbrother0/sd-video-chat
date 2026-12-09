@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="room.pageTitle">Видеочат — комната</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/app.css">
+</head>
+<body>
+  <!-- Экран ошибки (комната не найдена, переполнена и т.п.) -->
+  <section id="fatal" class="screen center" hidden>
+    <div class="landing-card">
+      <h1 id="fatal-title" data-i18n="room.somethingWrong">Что-то пошло не так</h1>
+      <p id="fatal-text" class="muted"></p>
+      <a class="btn btn-primary" href="../" data-i18n="room.newChat">Создать новый чат</a>
+      <button id="fatal-retry" class="btn" data-i18n="room.reconnect" hidden>Переподключиться</button>
+    </div>
+  </section>
+
+  <!-- Лобби: имя, проверка камеры -->
+  <section id="lobby" class="screen center" hidden>
+    <div class="lobby">
+      <div class="tile preview">
+        <video id="preview" autoplay playsinline muted></video>
+        <div id="preview-placeholder" class="placeholder" data-i18n="room.cameraOff">Камера выключена</div>
+      </div>
+      <form id="lobby-form" class="lobby-form">
+        <h1 id="lobby-title" data-i18n="room.lobbyTitle">Вход в чат</h1>
+        <p id="lobby-info" class="muted"></p>
+        <label for="name" data-i18n="room.yourName">Ваше имя</label>
+        <input id="name" type="text" maxlength="40" placeholder="Как вас представить?" data-i18n-placeholder="room.namePlaceholder" required autocomplete="nickname">
+        <div class="toggles">
+          <label class="check"><input id="lobby-cam" type="checkbox" checked> <span data-i18n="room.camera">Камера</span></label>
+          <label class="check"><input id="lobby-mic" type="checkbox" checked> <span data-i18n="room.mic">Микрофон</span></label>
+          <label id="lobby-turns" class="check" hidden><input id="lobby-turns-input" type="checkbox"> <span data-i18n="room.turnsToggle">🛡️ TURN/TLS :443</span></label>
+        </div>
+        <p id="lobby-warning" class="warning" hidden></p>
+        <button class="btn btn-primary btn-lg" type="submit" data-i18n="room.enter">Войти</button>
+        <p class="muted small" data-i18n="room.textOnlyHint">Можно выключить камеру и микрофон и пользоваться только текстовым чатом.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Сам звонок -->
+  <section id="call" class="call" hidden>
+    <div class="stage">
+      <div id="grid" class="grid"></div>
+      <div class="call-top">
+        <div id="call-title" class="call-title" hidden></div>
+        <div id="turns-indicator" class="turns-indicator" data-i18n-title="room.turnsOnInfo" title="Режим TURN/TLS :443 включён" hidden>🛡️ TURN/TLS</div>
+      </div>
+      <div class="controls">
+        <button id="btn-mic" class="ctrl" title="Микрофон">🎤</button>
+        <button id="btn-cam" class="ctrl" title="Камера">📷</button>
+        <button id="btn-link" class="ctrl" title="Скопировать ссылку-приглашение" data-i18n-title="room.copyLink">🔗</button>
+        <button id="btn-chat" class="ctrl" title="Чат" data-i18n-title="room.chat">💬<span id="unread" class="badge" hidden></span></button>
+        <button id="btn-leave" class="ctrl danger" title="Выйти" data-i18n-title="room.leave">✕</button>
+      </div>
+    </div>
+    <aside id="chat" class="chat">
+      <header class="chat-header">
+        <div>
+          <strong id="chat-title" data-i18n="room.chat">Чат</strong>
+          <span id="people-count" class="muted small"></span>
+        </div>
+        <button id="btn-invite" class="btn btn-small" data-i18n="room.invite">Пригласить</button>
+      </header>
+      <ul id="messages" class="messages"></ul>
+      <form id="chat-form" class="chat-form">
+        <textarea id="chat-input" rows="1" maxlength="2000" placeholder="Сообщение…" data-i18n-placeholder="room.messagePlaceholder"></textarea>
+        <button class="btn btn-primary" type="submit">➤</button>
+      </form>
+    </aside>
+  </section>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <template id="tile-template">
+    <div class="tile">
+      <video autoplay playsinline></video>
+      <div class="placeholder"><span class="avatar"></span></div>
+      <div class="label"><span class="mic-off" hidden>🔇</span><span class="name"></span></div>
+    </div>
+  </template>
+
+  <script type="module" src="../js/room.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+.gradle
+build
+.idea
+*.iml
+*.p12
+Dockerfile
+compose.yaml
+README.md
+.env
+.env.*
+deploy
+data

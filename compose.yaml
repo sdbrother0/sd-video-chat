@@ -1,0 +1,65 @@
+# Видеочат + TURN-сервер одной командой:  docker compose up -d --build
+# Настройки берутся из файла .env рядом (образец: .env.example).
+name: sd-video-chat
+
+services:
+  # Spring Boot приложение (native-бинарник GraalVM): страницы, REST, WebSocket-сигналинг, текстовый чат
+  app:
+    build: .
+    image: sd-video-chat:native
+    container_name: sd-video-chat
+    restart: unless-stopped
+    ports:
+      - "${APP_BIND:-127.0.0.1:8081}:8081"
+    environment:
+      SERVER_SERVLET_CONTEXT_PATH: "${CONTEXT_PATH:-}"
+      CHAT_MAX_PARTICIPANTS: "${MAX_PARTICIPANTS:-8}"
+      CHAT_TURN_URLS_0: "turn:${PUBLIC_HOST:?задайте PUBLIC_HOST в .env}:3478?transport=udp"
+      CHAT_TURN_URLS_1: "turn:${PUBLIC_HOST}:3478?transport=tcp"
+      CHAT_TURN_SECRET: "${TURN_SECRET:?задайте TURN_SECRET в .env}"
+      # Режим TURN/TLS (TURN поверх TLS на 443 через nginx stream). Пусто — режим недоступен.
+      CHAT_TURN_TLS_URLS_0: "${TURN_TLS_URL:-}"
+    volumes:
+      # Постоянные комнаты и их переписка (rooms.json); переживает пересоздание контейнера
+      - chat-data:/data
+    depends_on:
+      - coturn
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # TURN-ретранслятор для участников, которые не могут соединиться напрямую (строгий NAT).
+  # Сеть хоста: нужен диапазон UDP-портов, проброс такого диапазона через docker-proxy дорогой.
+  # Порты: 3478/udp, 3478/tcp, 49160-49359/udp.
+  coturn:
+    image: coturn/coturn:4.19.2
+    container_name: sd-video-chat-turn
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./deploy/turnserver.conf:/etc/coturn/turnserver.conf:ro
+    environment:
+      TURN_SECRET: "${TURN_SECRET:?задайте TURN_SECRET в .env}"
+    # Секрет дописывается в копию конфига внутри контейнера: не лежит в файлах и не виден в списке процессов
+    entrypoint:
+      - sh
+      - -c
+      - |
+        umask 077
+        { cat /etc/coturn/turnserver.conf; echo "static-auth-secret=$${TURN_SECRET}"; } > /tmp/turnserver.conf
+        exec turnserver -c /tmp/turnserver.conf "$$@"
+      - turnserver
+    command:
+      - "--listening-ip=${PUBLIC_IP:?задайте PUBLIC_IP в .env}"
+      - "--relay-ip=${PUBLIC_IP}"
+      - "--realm=${PUBLIC_HOST}"
+      - "--server-name=${PUBLIC_HOST}"
+    labels:
+      # Хеш turnserver.conf (выставляет deploy/deploy.sh): при изменении конфига контейнер пересоздаётся
+      turn-config-hash: "${TURN_CONFIG_HASH:-}"
+    logging: *logging
+
+volumes:
+  chat-data:
